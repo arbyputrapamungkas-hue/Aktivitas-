@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Catatan Harian</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { -webkit-font-smoothing: antialiased; }
+
+  /* ---------- layout ---------- */
+  .flex { display: flex; }
+  .grid { display: grid; }
+  .hidden { display: none; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .items-baseline { align-items: baseline; }
+  .items-center { align-items: center; }
+  .items-start { align-items: flex-start; }
+  .items-stretch { align-items: stretch; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .flex-1 { flex: 1 1 0%; }
+  .flex-wrap { flex-wrap: wrap; }
+  .shrink-0 { flex-shrink: 0; }
+  .overflow-hidden { overflow: hidden; }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 640px) {
+    .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sm\:block { display: block; }
+    .sm\:pr-8 { padding-right: 2rem; }
+    .sm\:px-8 { padding-left: 2rem; padding-right: 2rem; }
+    .sm\:text-5xl { font-size: 3rem; line-height: 1; }
+    .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+  }
+
+  /* ---------- gap / space ---------- */
+  .gap-1 { gap: .25rem; }
+  .gap-1\.5 { gap: .375rem; }
+  .gap-2 { gap: .5rem; }
+  .gap-3 { gap: .75rem; }
+  .gap-4 { gap: 1rem; }
+  .space-y-1 > * + * { margin-top: .25rem; }
+  .space-y-1\.5 > * + * { margin-top: .375rem; }
+  .space-y-2 > * + * { margin-top: .5rem; }
+  .space-y-4 > * + * { margin-top: 1rem; }
+
+  /* ---------- margin ---------- */
+  .mb-0\.5 { margin-bottom: .125rem; }
+  .mb-1 { margin-bottom: .25rem; }
+  .mb-1\.5 { margin-bottom: .375rem; }
+  .mb-2 { margin-bottom: .5rem; }
+  .mb-3 { margin-bottom: .75rem; }
+  .mb-4 { margin-bottom: 1rem; }
+  .mb-6 { margin-bottom: 1.5rem; }
+  .mb-8 { margin-bottom: 2rem; }
+  .mt-0\.5 { margin-top: .125rem; }
+  .mt-1 { margin-top: .25rem; }
+  .mt-2\.5 { margin-top: .625rem; }
+  .mt-3 { margin-top: .75rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+
+  /* ---------- padding ---------- */
+  .p-1 { padding: .25rem; }
+  .p-2 { padding: .5rem; }
+  .p-3 { padding: .75rem; }
+  .px-2 { padding-left: .5rem; padding-right: .5rem; }
+  .px-3 { padding-left: .75rem; padding-right: .75rem; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; }
+  .py-0\.5 { padding-top: .125rem; padding-bottom: .125rem; }
+  .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
+  .py-2 { padding-top: .5rem; padding-bottom: .5rem; }
+  .py-3 { padding-top: .75rem; padding-bottom: .75rem; }
+  .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+  .py-16 { padding-top: 4rem; padding-bottom: 4rem; }
+  .pb-1 { padding-bottom: .25rem; }
+  .pb-2 { padding-bottom: .5rem; }
+  .pb-4 { padding-bottom: 1rem; }
+  .pt-1 { padding-top: .25rem; }
+  .pt-4 { padding-top: 1rem; }
+  .pt-6 { padding-top: 1.5rem; }
+  .pr-5 { padding-right: 1.25rem; }
+
+  /* ---------- sizing ---------- */
+  .w-1 { width: .25rem; }
+  .w-1\.5 { width: .375rem; }
+  .w-3 { width: .75rem; }
+  .w-4 { width: 1rem; }
+  .w-10 { width: 2.5rem; }
+  .w-14 { width: 3.5rem; }
+  .w-16 { width: 4rem; }
+  .w-full { width: 100%; }
+  .w-\[2px\] { width: 2px; }
+  .min-w-\[140px\] { min-width: 140px; }
+  .h-1 { height: .25rem; }
+  .h-1\.5 { height: .375rem; }
+  .h-full { height: 100%; }
+  .h-px { height: 1px; }
+  .h-\[3px\] { height: 3px; }
+  .max-w-2xl { max-width: 42rem; }
+  .min-h-screen { min-height: 100vh; }
+
+  /* ---------- radius / shadow ---------- */
+  .rounded { border-radius: .25rem; }
+  .rounded-md { border-radius: .375rem; }
+  .rounded-lg { border-radius: .5rem; }
+  .rounded-xl { border-radius: .85rem; }
+  .rounded-full { border-radius: 9999px; }
+  .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
+  .shadow-card { box-shadow: 0 2px 10px 0 rgba(31,51,85,0.07); }
+
+  /* ---------- typography ---------- */
+  .text-xs { font-size: .75rem; line-height: 1rem; }
+  .text-sm { font-size: .875rem; line-height: 1.25rem; }
+  .text-base { font-size: 1rem; line-height: 1.5rem; }
+  .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+  .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+  .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+  .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+  .text-\[10px\] { font-size: 10px; }
+  .text-\[11px\] { font-size: 11px; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-normal { font-weight: 400; }
+  .italic { font-style: italic; }
+  .uppercase { text-transform: uppercase; }
+  .underline { text-decoration: underline; }
+  .decoration-dotted { text-decoration-style: dotted; }
+  .tracking-wide { letter-spacing: .025em; }
+  .leading-tight { line-height: 1.25; }
+  .select-none { user-select: none; }
+  .cursor-pointer { cursor: pointer; }
+  .text-white { color: #fff; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  /* ---------- position ---------- */
+  .top-0 { top: 0; }
+  .bottom-0 { bottom: 0; }
+  .left-6 { left: 1.5rem; }
+  .left-8 { left: 2rem; }
+
+  /* ---------- effects ---------- */
+  .opacity-0 { opacity: 0; }
+  .group:hover .group-hover\:opacity-100 { opacity: 1; }
+  .focus\:opacity-100:focus { opacity: 1; }
+  .transition-colors { transition-property: color, background-color, border-color; transition-duration: 150ms; transition-timing-function: ease; }
+  .transition-opacity { transition-property: opacity; transition-duration: 150ms; transition-timing-function: ease; }
+  .hover\:bg-black\/5:hover { background-color: rgba(0,0,0,.05); }
+  .hover\:bg-white\/10:hover { background-color: rgba(255,255,255,.1); }
+  .focus\:outline-none:focus { outline: none; }
+  .focus-visible\:ring-2.focus-visible\:ring-white:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff; }
+  .focus-visible\:ring-2.focus-visible\:ring-\[\#1F3355\]:focus-visible { outline: none; box-shadow: 0 0 0 2px #1F3355; }
+  .focus-visible\:ring-2.focus-visible\:ring-offset-1.focus-visible\:ring-\[\#1F3355\]:focus-visible { outline: none; box-shadow: 0 0 0 2px #FBF7EE, 0 0 0 4px #1F3355; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .animate-spin { animation: spin 1s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-spin { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react,env">
+const { useState, useEffect, useCallback, useMemo } = React;
+
+// ---------- ikon (pengganti lucide-react, SVG inline) ----------
+function Icon({ children, size = 18, ...rest }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+      {children}
+    </svg>
+  );
+}
+const Plus = (p) => <Icon {...p}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></Icon>;
+const Trash2 = (p) => <Icon {...p}><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></Icon>;
+const ChevronLeft = (p) => <Icon {...p}><polyline points="15 18 9 12 15 6" /></Icon>;
+const ChevronRight = (p) => <Icon {...p}><polyline points="9 18 15 12 9 6" /></Icon>;
+const Clock = (p) => <Icon {...p}><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></Icon>;
+const ListChecks = (p) => <Icon {...p}><path d="M9 6h11" /><path d="M9 12h11" /><path d="M9 18h11" /><path d="m3 6 1.4 1.4L7 4.6" /><path d="m3 12 1.4 1.4L7 10.6" /><path d="m3 18 1.4 1.4L7 16.6" /></Icon>;
+const Star = (p) => <Icon {...p}><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3" /></Icon>;
+const Loader2 = (p) => <Icon {...p}><path d="M21 12a9 9 0 1 1-6.2-8.6" /></Icon>;
+const Dumbbell = (p) => <Icon {...p}><rect x="1.5" y="9" width="3" height="6" rx="1" /><rect x="19.5" y="9" width="3" height="6" rx="1" /><rect x="6" y="7" width="2.2" height="10" rx="1" /><rect x="15.8" y="7" width="2.2" height="10" rx="1" /><line x1="8.2" y1="12" x2="15.8" y2="12" /></Icon>;
+const Apple = (p) => <Icon {...p}><path d="M12 8.2c-2.8 0-5 2.6-5 6.3 0 3.4 2 6.5 4.3 6.5.9 0 1.3-.5 1.9-.5.5 0 1 .5 1.9.5 2 0 4-3.4 4-6.7 0-2.5-1.4-4.1-3.1-4.4" /><path d="M12 8.2c0-1.6 1.1-3.1 2.7-3.4" /></Icon>;
+const Settings2 = (p) => <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" /></Icon>;
+const Info = (p) => <Icon {...p}><circle cx="12" cy="12" r="9" /><line x1="12" y1="16" x2="12" y2="11.5" /><line x1="12" y1="8" x2="12.01" y2="8" /></Icon>;
+
+// ---------- ilustrasi flat berwarna ----------
+function FlatBookIllustration({ size = 116 }) {
+  return (
+    <svg width={size} height={size * 0.86} viewBox="0 0 140 120" fill="none" aria-hidden="true">
+      <path d="M64 8h12v58l-6-5-6 5z" fill="#D2574B" />
+      <path d="M70 22 14 31v56l56 11z" fill="#FBF7EE" stroke="#1F3355" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M70 22 126 31v56l-56 11z" fill="#F0E9D6" stroke="#1F3355" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M70 22v76" stroke="#1F3355" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M24 45h34M24 55h30M24 65h34M24 75h26" stroke="#9BA8B4" strokeWidth="2" strokeLinecap="round" />
+      <path d="M82 45h34M86 55h30M82 65h34M86 75h26" stroke="#B7A98C" strokeWidth="2" strokeLinecap="round" />
+      <g transform="rotate(-32 108 34)">
+        <rect x="96" y="10" width="10" height="46" rx="2" fill="#CC9933" />
+        <path d="M96 56h10l-5 10z" fill="#F0B26B" />
+        <rect x="96" y="10" width="10" height="7" fill="#52796F" />
+      </g>
+      <g transform="translate(14 94)">
+        <path d="M0 12C4 3 13 -1 19 3c-4 7-13 11-19 9z" fill="#52796F" />
+        <path d="M2 13C9 7 15 5 21 9c-4 6-13 8-21 4z" fill="#A8C4B8" />
+      </g>
+      <path d="M118 14l1.6 4.4L124 20l-4.4 1.6L118 26l-1.6-4.4L112 20l4.4-1.6z" fill="#CC9933" />
+      <path d="M12 16l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z" fill="#8B5D6B" />
+    </svg>
+  );
+}
+
+function FlatSunMoon({ hour, size = 24 }) {
+  const malam = hour >= 19 || hour < 5;
+  if (malam) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#1F3355" />
+        <path d="M22 9a9 9 0 1 0 1 13 11 11 0 0 1-1-13z" fill="#F0E9D6" />
+        <path d="M9 10l1 2.6L12.6 13.6 10 14.6 9 17.2 8 14.6 5.4 13.6 8 12.6z" fill="#CC9933" />
+        <circle cx="23" cy="21" r="1.4" fill="#CC9933" />
+      </svg>
+    );
+  }
+  const siang = hour >= 11 && hour < 15;
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g stroke={siang ? "#D2574B" : "#CC9933"} strokeWidth="2.4" strokeLinecap="round">
+        <path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l2.8 2.8M23.2 23.2 26 26M26 6l-2.8 2.8M8.8 23.2 6 26" />
+      </g>
+      <circle cx="16" cy="16" r="8" fill={siang ? "#D2574B" : "#F0B26B"} />
+    </svg>
+  );
+}
+
+function FlatAlarmClock({ size = 60 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
+      <circle cx="24" cy="14" r="5" fill="#9BA8B4" transform="rotate(-30 24 14)" />
+      <circle cx="56" cy="14" r="5" fill="#9BA8B4" transform="rotate(30 56 14)" />
+      <circle cx="40" cy="46" r="26" fill="#D2574B" />
+      <circle cx="40" cy="46" r="20" fill="#FBF7EE" />
+      <path d="M40 46V33M40 46l9 6" stroke="#1F3355" strokeWidth="3" strokeLinecap="round" />
+      <rect x="37" y="6" width="6" height="8" rx="2" fill="#CC9933" />
+      <circle cx="14" cy="30" r="3" fill="#CC9933" />
+      <circle cx="66" cy="30" r="3" fill="#CC9933" />
+    </svg>
+  );
+}
+
+function FlatClipboard({ size = 60 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
+      <rect x="18" y="10" width="44" height="62" rx="6" fill="#FBF7EE" stroke="#1F3355" strokeWidth="2" />
+      <rect x="30" y="4" width="20" height="12" rx="4" fill="#CC9933" />
+      <path d="M28 32l6 6 12-14" stroke="#52796F" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M26 50h28M26 58h20" stroke="#9BA8B4" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="63" cy="55" r="9" fill="#8B5D6B" />
+      <path d="M59.5 55l2.3 2.3 4.7-5" stroke="#FBF7EE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </svg>
+  );
+}
+
+function SectionBadge({ icon, bg, rotate = -4 }) {
+  return (
+    <span
+      className="flex items-center justify-center rounded-full shrink-0"
+      style={{ width: 30, height: 30, background: bg, transform: `rotate(${rotate}deg)`, boxShadow: "0 2px 4px rgba(0,0,0,0.15)" }}
+    >
+      <span style={{ color: "#FBF7EE" }}>{icon}</span>
+    </span>
+  );
+}
+
+function ProgressRing({ pct, size = 64, stroke = 7, color = "#CC9933", track = "rgba(255,255,255,0.15)" }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c - (Math.min(100, Math.max(0, pct)) / 100) * c;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+      <circle
+        cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke}
+        strokeDasharray={c} strokeDashoffset={offset} strokeLinecap="round"
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: "stroke-dashoffset 300ms ease" }}
+      />
+    </svg>
+  );
+}
+
+
+// ---------- helpers ----------
+const pad = (n) => String(n).padStart(2, "0");
+const toKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const isSameDay = (a, b) => toKey(a) === toKey(b);
+const addDays = (d, n) => {
+  const copy = new Date(d);
+  copy.setDate(copy.getDate() + n);
+  return copy;
+};
+const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const BULAN = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+const formatTanggalPanjang = (d) => `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+const fromKey = (k) => {
+  const [y, m, d] = k.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const sapaan = (h) => (h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam");
+const mulaiMinggu = (d) => addDays(d, -d.getDay());
+
+const EMPTY_ENTRY = { activities: [], workouts: [], meals: [], workoutsGenerated: false };
+
+const DEFAULT_PROFIL = {
+  nama: "",
+  goal: "jaga",
+  berat: "",
+  tinggi: "",
+  umur: "",
+  jenisKelamin: "wanita",
+  aktivitas: "sedang",
+};
+
+const AKTIVITAS_OPSI = [
+  { value: "jarang", label: "Jarang olahraga", faktor: 1.2 },
+  { value: "ringan", label: "Olahraga ringan 1–3x/minggu", faktor: 1.375 },
+  { value: "sedang", label: "Olahraga sedang 3–5x/minggu", faktor: 1.55 },
+  { value: "aktif", label: "Olahraga berat 6–7x/minggu", faktor: 1.725 },
+];
+
+// makanan umum + perkiraan kalori (perkiraan umum, bukan data pasti) — tinggal dicentang
+const FOOD_GROUPS = [
+  {
+    kategori: "Karbohidrat",
+    items: [
+      { nama: "Nasi putih (1 centong)", kalori: 130 },
+      { nama: "Nasi merah (1 centong)", kalori: 110 },
+      { nama: "Kentang rebus", kalori: 87 },
+      { nama: "Ubi rebus", kalori: 116 },
+      { nama: "Roti gandum (2 lembar)", kalori: 140 },
+      { nama: "Mie/pasta rebus (1 mangkuk)", kalori: 220 },
+      { nama: "Oatmeal (1 mangkuk)", kalori: 150 },
+      { nama: "Jagung rebus (1 buah)", kalori: 96 },
+    ],
+  },
+  {
+    kategori: "Protein",
+    items: [
+      { nama: "Telur rebus (1 butir)", kalori: 70 },
+      { nama: "Telur dadar (1 butir)", kalori: 90 },
+      { nama: "Dada ayam panggang", kalori: 165 },
+      { nama: "Ayam goreng (1 potong)", kalori: 260 },
+      { nama: "Ikan bakar (1 potong)", kalori: 180 },
+      { nama: "Ikan goreng (1 potong)", kalori: 200 },
+      { nama: "Daging sapi panggang", kalori: 250 },
+      { nama: "Udang rebus", kalori: 99 },
+      { nama: "Tahu goreng (1 potong)", kalori: 80 },
+      { nama: "Tempe goreng (1 potong)", kalori: 80 },
+      { nama: "Kacang merah rebus", kalori: 127 },
+    ],
+  },
+  {
+    kategori: "Sayur & Buah",
+    items: [
+      { nama: "Sayur bening (1 mangkuk)", kalori: 60 },
+      { nama: "Tumis kangkung", kalori: 90 },
+      { nama: "Salad sayur", kalori: 100 },
+      { nama: "Pisang (1 buah)", kalori: 100 },
+      { nama: "Apel (1 buah)", kalori: 95 },
+      { nama: "Pepaya (1 potong)", kalori: 55 },
+      { nama: "Semangka (1 potong)", kalori: 46 },
+      { nama: "Alpukat (1/2 buah)", kalori: 120 },
+      { nama: "Jeruk (1 buah)", kalori: 62 },
+    ],
+  },
+  {
+    kategori: "Camilan & Minuman",
+    items: [
+      { nama: "Kacang almond (segenggam)", kalori: 160 },
+      { nama: "Yogurt plain (1 cup)", kalori: 100 },
+      { nama: "Susu rendah lemak (1 gelas)", kalori: 100 },
+      { nama: "Susu kedelai (1 gelas)", kalori: 80 },
+      { nama: "Gorengan (1 potong)", kalori: 150 },
+      { nama: "Teh tawar (1 gelas)", kalori: 2 },
+      { nama: "Kopi hitam tanpa gula (1 gelas)", kalori: 5 },
+      { nama: "Air kelapa (1 gelas)", kalori: 46 },
+    ],
+  },
+];
+
+// program olahraga otomatis, berputar tiap hari (0=Minggu ... 6=Sabtu), menyesuaikan target
+// tiap hari punya "sesi" (nama sesi latihan) dan daftar gerakan (items)
+const WORKOUT_MINGGUAN = {
+  turun: [
+    { sesi: "Pemulihan aktif, jalan santai", items: [{ title: "Peregangan seluruh tubuh", durasi: "10 menit" }, { title: "Jalan santai", durasi: "20 menit" }] },
+    { sesi: "Kardio ringan pagi", items: [{ title: "Pemanasan", durasi: "5 menit" }, { title: "Jalan cepat / jogging ringan", durasi: "25 menit" }, { title: "Pendinginan & peregangan", durasi: "5 menit" }] },
+    { sesi: "Kekuatan tubuh bagian atas", items: [{ title: "Push up", durasi: "3 set x 10" }, { title: "Plank", durasi: "3 set x 30 detik" }, { title: "Bicep curl", durasi: "3 set x 12" }] },
+    { sesi: "Latihan kardio cepat (HIIT)", items: [{ title: "Jumping jack", durasi: "3 set x 30 detik" }, { title: "Mountain climber", durasi: "3 set x 30 detik" }, { title: "Squat jump", durasi: "3 set x 15" }, { title: "Istirahat di antara set", durasi: "1 menit" }] },
+    { sesi: "Kekuatan tubuh bagian bawah", items: [{ title: "Squat", durasi: "3 set x 15" }, { title: "Lunges", durasi: "3 set x 12/kaki" }, { title: "Calf raise", durasi: "3 set x 20" }] },
+    { sesi: "Kardio + inti tubuh", items: [{ title: "Bersepeda / jalan cepat", durasi: "20 menit" }, { title: "Sit up", durasi: "3 set x 15" }, { title: "Plank", durasi: "3 set x 30 detik" }] },
+    { sesi: "Yoga & peregangan", items: [{ title: "Yoga ringan", durasi: "20 menit" }, { title: "Peregangan", durasi: "10 menit" }] },
+  ],
+  naik: [
+    { sesi: "Istirahat penuh", items: [{ title: "Istirahat penuh", durasi: "-" }] },
+    { sesi: "Dorong — dada & trisep", items: [{ title: "Push up", durasi: "4 set x 10" }, { title: "Tricep dips (di kursi)", durasi: "3 set x 12" }, { title: "Chest press", durasi: "3 set x 10" }] },
+    { sesi: "Tarik — punggung & bisep", items: [{ title: "Pull up / assisted", durasi: "3 set x 8" }, { title: "Bent-over row", durasi: "3 set x 10" }, { title: "Bicep curl", durasi: "3 set x 12" }] },
+    { sesi: "Kardio ringan", items: [{ title: "Jalan cepat", durasi: "15 menit" }] },
+    { sesi: "Kaki & tungkai", items: [{ title: "Squat", durasi: "4 set x 12" }, { title: "Lunges", durasi: "3 set x 12/kaki" }, { title: "Calf raise", durasi: "3 set x 20" }] },
+    { sesi: "Bahu & inti tubuh", items: [{ title: "Shoulder press", durasi: "3 set x 10" }, { title: "Lateral raise", durasi: "3 set x 12" }, { title: "Plank", durasi: "3 set x 40 detik" }] },
+    { sesi: "Mobilitas & pemulihan", items: [{ title: "Peregangan dinamis", durasi: "15 menit" }, { title: "Latihan mobilitas sendi", durasi: "10 menit" }] },
+  ],
+  jaga: [
+    { sesi: "Aktivitas santai", items: [{ title: "Jalan santai / hiking", durasi: "30 menit" }] },
+    { sesi: "Latihan tubuh menyeluruh", items: [{ title: "Squat", durasi: "3 set x 12" }, { title: "Push up", durasi: "3 set x 10" }, { title: "Plank", durasi: "3 set x 30 detik" }] },
+    { sesi: "Kardio ringan", items: [{ title: "Jogging ringan", durasi: "20 menit" }] },
+    { sesi: "Yoga & mobilitas", items: [{ title: "Yoga / mobilitas", durasi: "20 menit" }] },
+    { sesi: "Tubuh bagian bawah", items: [{ title: "Lunges", durasi: "3 set x 12/kaki" }, { title: "Push up", durasi: "3 set x 10" }, { title: "Sit up", durasi: "3 set x 15" }] },
+    { sesi: "Kardio + inti tubuh", items: [{ title: "Bersepeda", durasi: "20 menit" }, { title: "Plank", durasi: "3 set x 30 detik" }] },
+    { sesi: "Bebas pilih sendiri", items: [{ title: "Aktivitas favorit bebas", durasi: "30 menit" }] },
+  ],
+};
+
+// ubah judul + durasi jadi kalimat instruksi utuh, seperti di aplikasi contoh
+const kalimatLatihan = (item) => {
+  if (item.durasi === "-") return item.title;
+  if (/detik/.test(item.durasi)) {
+    if (/istirahat/i.test(item.title)) return `${item.title} selama ${item.durasi}`;
+    return `Lakukan gerakan ${item.title.toLowerCase()} selama ${item.durasi}, ulangi sesuai jumlah set`;
+  }
+  if (/set x/.test(item.durasi)) return `Lakukan gerakan ${item.title.toLowerCase()} sebanyak ${item.durasi}`;
+  if (/menit/.test(item.durasi)) return `${item.title} selama ${item.durasi}`;
+  return `${item.title} (${item.durasi})`;
+};
+
+// panduan cara melakukan tiap gerakan — dicocokkan dari judul latihan di atas
+const PANDUAN_LATIHAN = {
+  "Push up": [
+    "Posisi plank, tangan sedikit lebih lebar dari bahu.",
+    "Turunkan badan sampai dada hampir menyentuh lantai, siku menekuk ke belakang.",
+    "Dorong badan naik kembali ke posisi awal, jaga punggung tetap lurus.",
+    "Kalau masih berat, boleh bertumpu pada lutut dulu.",
+  ],
+  "Plank": [
+    "Posisi bertumpu pada lengan bawah dan ujung kaki, badan lurus seperti papan.",
+    "Kencangkan perut dan bokong, jangan biarkan pinggul turun atau naik.",
+    "Tahan posisi sambil bernapas normal selama waktu yang ditentukan.",
+  ],
+  "Bicep curl": [
+    "Berdiri tegak, pegang beban (botol air/dumbbell) di kedua tangan, siku di samping badan.",
+    "Angkat beban ke arah bahu dengan menekuk siku, lengan atas tetap diam.",
+    "Turunkan perlahan kembali ke posisi awal.",
+  ],
+  "Jumping jack": [
+    "Berdiri tegak, kaki rapat, tangan di samping badan.",
+    "Lompat sambil membuka kaki selebar bahu dan mengangkat kedua tangan ke atas kepala.",
+    "Lompat lagi kembali ke posisi awal, ulangi dengan tempo cepat.",
+  ],
+  "Mountain climber": [
+    "Posisi plank dengan tangan lurus di bawah bahu.",
+    "Tarik satu lutut ke arah dada, lalu ganti dengan cepat seperti gerakan lari di tempat.",
+    "Jaga pinggul tetap rendah dan inti tubuh tetap kencang.",
+  ],
+  "Squat jump": [
+    "Mulai dari posisi squat — kaki selebar bahu, turunkan pinggul ke belakang.",
+    "Lompat setinggi mungkin sambil meluruskan kaki.",
+    "Mendarat lembut dengan lutut sedikit menekuk, langsung turun ke posisi squat lagi.",
+  ],
+  "Squat": [
+    "Berdiri dengan kaki selebar bahu, ujung kaki sedikit mengarah keluar.",
+    "Turunkan pinggul ke belakang dan bawah seperti mau duduk di kursi, dada tetap tegak.",
+    "Turun sampai paha kira-kira sejajar lantai, lalu dorong tumit untuk berdiri kembali.",
+  ],
+  "Lunges": [
+    "Berdiri tegak, langkahkan satu kaki ke depan.",
+    "Turunkan badan sampai kedua lutut menekuk sekitar 90 derajat, lutut belakang mendekati lantai.",
+    "Dorong kembali ke posisi berdiri, ulangi bergantian kaki.",
+  ],
+  "Calf raise": [
+    "Berdiri tegak, kaki selebar pinggul, boleh berpegangan pada kursi/tembok untuk keseimbangan.",
+    "Angkat tumit setinggi mungkin sehingga bertumpu pada ujung kaki.",
+    "Turunkan perlahan, ulangi dengan tempo terkontrol.",
+  ],
+  "Sit up": [
+    "Berbaring, lutut ditekuk, telapak kaki menapak lantai, tangan menyilang di dada.",
+    "Angkat tubuh bagian atas ke arah lutut menggunakan otot perut.",
+    "Turunkan perlahan kembali, jangan hentak.",
+  ],
+  "Pull up / assisted": [
+    "Pegang palang dengan telapak tangan menghadap depan, selebar bahu.",
+    "Tarik badan ke atas sampai dagu melewati palang, gunakan bantuan kursi/karet jika perlu.",
+    "Turunkan perlahan dan terkontrol.",
+  ],
+  "Bent-over row": [
+    "Bungkukkan badan ke depan sekitar 45 derajat, lutut sedikit menekuk, pegang beban di kedua tangan.",
+    "Tarik beban ke arah perut dengan menekuk siku ke belakang.",
+    "Turunkan perlahan kembali ke posisi awal.",
+  ],
+  "Tricep dips (di kursi)": [
+    "Duduk di tepi kursi, tangan berpegangan di sisi tubuh, kaki dilangkahkan ke depan.",
+    "Geser bokong ke depan kursi, turunkan badan dengan menekuk siku ke belakang.",
+    "Dorong badan naik kembali menggunakan otot lengan belakang.",
+  ],
+  "Chest press": [
+    "Berbaring, pegang beban di kedua tangan setinggi dada, siku menekuk ke samping.",
+    "Dorong beban lurus ke atas sampai lengan hampir lurus.",
+    "Turunkan perlahan kembali ke posisi dada.",
+  ],
+  "Shoulder press": [
+    "Duduk atau berdiri tegak, pegang beban setinggi bahu, siku menekuk.",
+    "Dorong beban lurus ke atas kepala sampai lengan hampir lurus.",
+    "Turunkan perlahan kembali ke posisi bahu.",
+  ],
+  "Lateral raise": [
+    "Berdiri tegak, pegang beban ringan di kedua tangan di samping badan.",
+    "Angkat kedua tangan ke samping sampai sejajar bahu, siku sedikit menekuk.",
+    "Turunkan perlahan kembali ke posisi awal.",
+  ],
+};
+
+const TIPS_TUJUAN = {
+  turun: [
+    "Turunkan kalori secara bertahap, hindari defisit yang terlalu ekstrem.",
+    "Utamakan protein dan serat agar kenyang lebih lama.",
+    "Gabungkan kardio dan latihan kekuatan, bukan kardio saja.",
+    "Tidur cukup — kurang tidur bisa mengganggu proses penurunan berat.",
+  ],
+  naik: [
+    "Tambah kalori secara bertahap, fokus pada makanan padat gizi.",
+    "Cukupi protein di tiap waktu makan untuk mendukung pembentukan otot.",
+    "Prioritaskan latihan kekuatan progresif dibanding kardio berlebihan.",
+    "Beri waktu istirahat cukup antar sesi latihan otot yang sama.",
+  ],
+  jaga: [
+    "Jaga pola makan seimbang, tidak perlu terlalu ketat.",
+    "Tetap aktif bergerak dan rutin berolahraga.",
+    "Pantau berat badan mingguan, bukan setiap hari — fluktuasi harian itu wajar.",
+  ],
+};
+
+const GOAL_LABEL = { turun: "Turun Berat Badan", naik: "Naik Berat Badan", jaga: "Jaga Berat Badan" };
+const MEAL_TABS = ["Pagi", "Siang", "Malam"];
+const waktuSekarang = (h) => (h < 11 ? "Pagi" : h < 17 ? "Siang" : "Malam");
+
+const kategoriBMI = (bmi) => {
+  if (bmi < 18.5) return { label: "Kurang berat badan", color: "#CC9933" };
+  if (bmi < 25) return { label: "Berat badan ideal", color: "#52796F" };
+  if (bmi < 30) return { label: "Kelebihan berat badan", color: "#CC9933" };
+  return { label: "Obesitas", color: "#C1443B" };
+};
+
+function CatatanHarian() {
+  const [current, setCurrent] = useState(new Date());
+  const [entry, setEntry] = useState(EMPTY_ENTRY);
+  const [loading, setLoading] = useState(true);
+  const [saveError, setSaveError] = useState(false);
+
+  const [profil, setProfil] = useState(DEFAULT_PROFIL);
+  const [profilLoaded, setProfilLoaded] = useState(false);
+
+  const [tugas, setTugas] = useState([]);
+  const [tugasLoaded, setTugasLoaded] = useState(false);
+
+  const [actTime, setActTime] = useState("08:00");
+  const [actTitle, setActTitle] = useState("");
+  const [actDate, setActDate] = useState(toKey(new Date()));
+  const [pengingatInfo, setPengingatInfo] = useState("");
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskPenting, setTaskPenting] = useState(false);
+  const [mealTab, setMealTab] = useState(() => waktuSekarang(new Date().getHours()));
+  const [previewDay, setPreviewDay] = useState(() => new Date().getDay());
+  const [langkahTerbuka, setLangkahTerbuka] = useState({});
+
+  const toggleLangkah = (id) => setLangkahTerbuka((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const key = toKey(current);
+  const today = new Date();
+
+  // sinkronkan tab hari olahraga dengan tanggal yang sedang dipilih
+  useEffect(() => {
+    setPreviewDay(current.getDay());
+  }, [key]);
+
+  // load profil sekali di awal
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await window.storage.get("profil", false);
+        if (res) setProfil({ ...DEFAULT_PROFIL, ...JSON.parse(res.value) });
+      } catch (e) {
+        // belum ada profil tersimpan — pakai default
+      } finally {
+        setProfilLoaded(true);
+      }
+    })();
+  }, []);
+
+  const simpanProfil = useCallback(async (next) => {
+    setProfil(next);
+    try {
+      await window.storage.set("profil", JSON.stringify(next), false);
+    } catch (e) {
+      // gagal simpan profil — biarkan, pengguna masih bisa pakai form
+    }
+  }, []);
+
+  // load tugas pokok sekali di awal — tugas TIDAK terikat tanggal, jadi terus kesimpen
+  // sampai hari-hari berikutnya kecuali dihapus manual
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await window.storage.get("tugas", false);
+        if (res) setTugas(JSON.parse(res.value));
+      } catch (e) {
+        // belum ada tugas tersimpan
+      } finally {
+        setTugasLoaded(true);
+      }
+    })();
+  }, []);
+
+  const persistTugas = useCallback(async (next) => {
+    setTugas(next);
+    try {
+      await window.storage.set("tugas", JSON.stringify(next), false);
+    } catch (e) {
+      // gagal simpan tugas — biarkan, pengguna masih bisa pakai form
+    }
+  }, []);
+
+  // hapus pesan pengingat otomatis setelah beberapa detik
+  useEffect(() => {
+    if (!pengingatInfo) return;
+    const t = setTimeout(() => setPengingatInfo(""), 4000);
+    return () => clearTimeout(t);
+  }, [pengingatInfo]);
+
+  // ikuti tanggal yang sedang dilihat sebagai default tanggal aktivitas baru
+  useEffect(() => {
+    setActDate(key);
+  }, [key]);
+
+  // load entry whenever the day changes
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setSaveError(false);
+    (async () => {
+      try {
+        const res = await window.storage.get(`harian:${key}`, false);
+        if (!cancelled) {
+          const value = res ? JSON.parse(res.value) : EMPTY_ENTRY;
+          setEntry({
+            activities: value.activities || [],
+            workouts: value.workouts || [],
+            meals: value.meals || [],
+            workoutsGenerated: !!value.workoutsGenerated,
+          });
+        }
+      } catch (e) {
+        if (!cancelled) setEntry(EMPTY_ENTRY);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+
+  const persist = useCallback(
+    async (next) => {
+      setEntry(next);
+      try {
+        const res = await window.storage.set(`harian:${key}`, JSON.stringify(next), false);
+        setSaveError(!res);
+      } catch (e) {
+        setSaveError(true);
+      }
+    },
+    [key]
+  );
+
+  // buat jadwal olahraga otomatis untuk hari ini, sekali saja per hari, tanpa perlu diisi manual
+  useEffect(() => {
+    if (loading || !profilLoaded || entry.workoutsGenerated) return;
+    const rencana = WORKOUT_MINGGUAN[profil.goal][current.getDay()];
+    const items = rencana.items.map((r) => ({ id: uid(), title: r.title, durasi: r.durasi, done: false }));
+    persist({ ...entry, workouts: items, workoutsGenerated: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, profilLoaded, entry.workoutsGenerated, key]);
+
+  // ---------- activities ----------
+  // bisa disimpan untuk tanggal yang sedang dilihat, ATAU dijadwalkan sebagai
+  // pengingat untuk tanggal lain (mis. tulis hari ini, jadwalkan untuk Kamis)
+  const tambahAktivitasUntukTanggal = async (tanggalKey, aktivitas) => {
+    if (tanggalKey === key) {
+      const next = {
+        ...entry,
+        activities: [...entry.activities, aktivitas].sort((a, b) => a.time.localeCompare(b.time)),
+      };
+      persist(next);
+      return;
+    }
+    try {
+      const res = await window.storage.get(`harian:${tanggalKey}`, false);
+      const value = res ? JSON.parse(res.value) : EMPTY_ENTRY;
+      const nextEntryLain = {
+        ...EMPTY_ENTRY,
+        ...value,
+        activities: [...(value.activities || []), aktivitas].sort((a, b) => a.time.localeCompare(b.time)),
+      };
+      await window.storage.set(`harian:${tanggalKey}`, JSON.stringify(nextEntryLain), false);
+      setPengingatInfo(`Tersimpan sebagai pengingat untuk ${formatTanggalPanjang(fromKey(tanggalKey))}.`);
+    } catch (e) {
+      setPengingatInfo("Gagal menyimpan pengingat, coba lagi.");
+    }
+  };
+
+  const tambahAktivitas = () => {
+    if (!actTitle.trim()) return;
+    tambahAktivitasUntukTanggal(actDate, { id: uid(), time: actTime, title: actTitle.trim(), done: false });
+    setActTitle("");
+  };
+
+  const toggleAktivitas = (id) => {
+    persist({
+      ...entry,
+      activities: entry.activities.map((a) => (a.id === id ? { ...a, done: !a.done } : a)),
+    });
+  };
+
+  const hapusAktivitas = (id) => {
+    persist({ ...entry, activities: entry.activities.filter((a) => a.id !== id) });
+  };
+
+  // ---------- tasks (tugas pokok) — TIDAK terikat tanggal, terus kesimpen ----------
+  // sampai hari-hari berikutnya, kecuali dihapus manual
+  const tambahTugas = () => {
+    if (!taskTitle.trim()) return;
+    const next = [...tugas, { id: uid(), title: taskTitle.trim(), done: false, penting: taskPenting }];
+    persistTugas(next);
+    setTaskTitle("");
+    setTaskPenting(false);
+  };
+
+  const toggleTugas = (id) => {
+    persistTugas(tugas.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  };
+
+  const hapusTugas = (id) => {
+    persistTugas(tugas.filter((t) => t.id !== id));
+  };
+
+  const progres = useMemo(() => {
+    const total = tugas.length;
+    const selesai = tugas.filter((t) => t.done).length;
+    return { total, selesai, pct: total ? Math.round((selesai / total) * 100) : 0 };
+  }, [tugas]);
+
+  // ---------- activities progress ----------
+  const progresAktivitas = useMemo(() => {
+    const total = entry.activities.length;
+    const selesai = entry.activities.filter((a) => a.done).length;
+    return { total, selesai, pct: total ? Math.round((selesai / total) * 100) : 0 };
+  }, [entry.activities]);
+
+  // ---------- workouts (checklist, sudah dibuatkan otomatis) ----------
+  const toggleWorkout = (id) => {
+    persist({
+      ...entry,
+      workouts: entry.workouts.map((w) => (w.id === id ? { ...w, done: !w.done } : w)),
+    });
+  };
+
+  const hapusCentangWorkout = () => {
+    persist({ ...entry, workouts: entry.workouts.map((w) => ({ ...w, done: false })) });
+  };
+
+  const progresWorkout = useMemo(() => {
+    const total = entry.workouts.length;
+    const selesai = entry.workouts.filter((w) => w.done).length;
+    return { total, selesai, pct: total ? Math.round((selesai / total) * 100) : 0 };
+  }, [entry.workouts]);
+
+  // ---------- meals (checklist makanan per waktu makan, tinggal dicentang) ----------
+  const isFoodChecked = (nama, waktu) => entry.meals.some((m) => m.title === nama && m.waktu === waktu);
+
+  const toggleFood = (item, waktu) => {
+    const checked = isFoodChecked(item.nama, waktu);
+    const next = {
+      ...entry,
+      meals: checked
+        ? entry.meals.filter((m) => !(m.title === item.nama && m.waktu === waktu))
+        : [...entry.meals, { id: uid(), title: item.nama, kalori: item.kalori, waktu }],
+    };
+    persist(next);
+  };
+
+  const kaloriPerWaktu = useMemo(() => {
+    const map = { Pagi: 0, Siang: 0, Malam: 0 };
+    entry.meals.forEach((m) => {
+      if (map[m.waktu] !== undefined) map[m.waktu] += m.kalori || 0;
+    });
+    return map;
+  }, [entry.meals]);
+
+  const totalKalori = useMemo(
+    () => entry.meals.reduce((sum, m) => sum + (m.kalori || 0), 0),
+    [entry.meals]
+  );
+
+  // ---------- kalkulasi kebutuhan kalori & BMI (perkiraan umum, Mifflin-St Jeor) ----------
+  const kalkulasi = useMemo(() => {
+    const berat = parseFloat(profil.berat);
+    const tinggi = parseFloat(profil.tinggi);
+    const umur = parseFloat(profil.umur);
+    if (!berat || !tinggi || !umur) return null;
+
+    const bmr =
+      profil.jenisKelamin === "pria"
+        ? 10 * berat + 6.25 * tinggi - 5 * umur + 5
+        : 10 * berat + 6.25 * tinggi - 5 * umur - 161;
+
+    const faktor = AKTIVITAS_OPSI.find((a) => a.value === profil.aktivitas)?.faktor || 1.375;
+    const tdee = bmr * faktor;
+
+    const batasAman = profil.jenisKelamin === "pria" ? 1500 : 1200;
+    let target = tdee;
+    if (profil.goal === "turun") target = Math.max(tdee - 500, batasAman);
+    if (profil.goal === "naik") target = tdee + 400;
+
+    const tinggiM = tinggi / 100;
+    const bmi = berat / (tinggiM * tinggiM);
+    const beratIdealMin = Math.round(18.5 * tinggiM * tinggiM * 10) / 10;
+    const beratIdealMax = Math.round(24.9 * tinggiM * tinggiM * 10) / 10;
+
+    // persentase seberapa dekat berat badan sekarang ke rentang ideal
+    let persentaseIdeal;
+    let sudahIdeal = false;
+    if (berat >= beratIdealMin && berat <= beratIdealMax) {
+      persentaseIdeal = 100;
+      sudahIdeal = true;
+    } else if (berat < beratIdealMin) {
+      persentaseIdeal = Math.round((berat / beratIdealMin) * 100);
+    } else {
+      persentaseIdeal = Math.round((beratIdealMax / berat) * 100);
+    }
+
+    return {
+      tdee: Math.round(tdee),
+      target: Math.round(target),
+      bmi: Math.round(bmi * 10) / 10,
+      kategori: kategoriBMI(bmi),
+      beratIdealMin,
+      beratIdealMax,
+      persentaseIdeal,
+      sudahIdeal,
+    };
+  }, [profil]);
+
+  // ---------- persentase kalori terhadap target ----------
+  const pctKalori = useMemo(() => {
+    if (!kalkulasi || !kalkulasi.target) return null;
+    return Math.min(999, Math.round((totalKalori / kalkulasi.target) * 100));
+  }, [totalKalori, kalkulasi]);
+
+  // ---------- progres keseluruhan hari ini (rata-rata dari kategori yang punya isi) ----------
+  const progresKeseluruhan = useMemo(() => {
+    const bagian = [];
+    if (progresAktivitas.total > 0) bagian.push(progresAktivitas.pct);
+    if (progres.total > 0) bagian.push(progres.pct);
+    if (progresWorkout.total > 0) bagian.push(progresWorkout.pct);
+    if (!bagian.length) return null;
+    return Math.round(bagian.reduce((a, b) => a + b, 0) / bagian.length);
+  }, [progresAktivitas, progres, progresWorkout]);
+
+  return (
+    <div className="min-h-screen w-full flex justify-center paper-grain" style={{ background: "#E8E1CE" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+        .font-display { font-family: 'Fraunces', serif; }
+        .font-hand { font-family: 'Caveat', cursive; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        .ruled {
+          background-image: repeating-linear-gradient(
+            to bottom, transparent, transparent 34px, #C7D9EA 34px, #C7D9EA 35px
+          );
+        }
+        .paper-grain {
+          background-image: radial-gradient(#00000009 0.6px, transparent 0.6px);
+          background-size: 3px 3px;
+        }
+        .binding {
+          background-image: radial-gradient(circle, #FBF7EE 2.6px, transparent 2.8px);
+          background-size: 100% 34px;
+          background-position: 0 17px;
+          background-color: #D2574B;
+          border-radius: 999px;
+          opacity: 0.6;
+        }
+        @keyframes lembarBaru {
+          from { opacity: 0; transform: translateY(4px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .lembar-baru { animation: lembarBaru 260ms ease; }
+        @keyframes tumbuhGauge {
+          from { opacity: 0; transform: scale(0.96); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        .gauge-muncul { animation: tumbuhGauge 350ms ease; }
+        .checkbox-ink {
+          appearance: none; -webkit-appearance: none;
+          width: 20px; height: 20px;
+          border: 2px solid #232323; border-radius: 4px;
+          position: relative; cursor: pointer; flex-shrink: 0;
+          background: #FBF7EE;
+        }
+        .checkbox-ink:checked { background: #52796F; border-color: #52796F; }
+        .checkbox-ink:checked::after {
+          content: ''; position: absolute; left: 6px; top: 2px;
+          width: 5px; height: 10px;
+          border: solid white; border-width: 0 2px 2px 0;
+          transform: rotate(40deg);
+        }
+        .field {
+          border: 1px solid #d8d0bd; background: #fff; border-radius: 6px;
+          padding: 0.375rem 0.6rem; font-size: 0.875rem;
+        }
+        .field:focus { outline: none; box-shadow: 0 0 0 2px #1F3355; }
+        @media (prefers-reduced-motion: reduce) {
+          * { transition: none !important; animation: none !important; }
+        }
+      `}</style>
+
+      <div className="w-full max-w-2xl px-4 sm:px-8 py-10 font-body" style={{ color: "#232323" }}>
+        {/* Header */}
+        <header className="mb-8 flex items-start justify-between gap-4">
+          <div className="flex-1 min-w-0">
+            <p className="font-hand text-xl mb-0.5 flex items-center gap-1.5" style={{ color: "#CC9933" }}>
+              <FlatSunMoon hour={today.getHours()} size={22} />
+              {sapaan(today.getHours())}{profil.nama ? `, ${profil.nama}` : ""} —
+            </p>
+            <div className="flex items-baseline justify-between gap-4">
+              <h1 className="font-display italic text-4xl sm:text-5xl leading-tight" style={{ color: "#1F3355" }}>
+                Catatan Harian
+              </h1>
+              <span className="font-hand text-2xl hidden sm:block shrink-0" style={{ color: "#9BA8B4" }}>
+                agenda & tugas
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 mt-2.5" aria-hidden="true">
+              <span className="h-[3px] w-10 rounded-full" style={{ background: "#D2574B" }} />
+              <span className="h-[3px] w-3 rounded-full" style={{ background: "#CC9933" }} />
+              <span className="h-[3px] w-1.5 rounded-full" style={{ background: "#52796F" }} />
+            </div>
+          </div>
+          <div className="hidden sm:block shrink-0" aria-hidden="true">
+            <FlatBookIllustration size={100} />
+          </div>
+        </header>
+
+        {/* Profil & target */}
+        <div className="rounded-xl mb-6 overflow-hidden shadow-card" style={{ background: "#FBF7EE", border: "1px solid #e2dac4" }}>
+          <div className="flex items-center gap-2 px-4 pt-4 pb-1 text-sm font-semibold" style={{ color: "#1F3355" }}>
+            <Settings2 size={16} />
+            <span>{GOAL_LABEL[profil.goal]}</span>
+            {kalkulasi && (
+              <span className="font-normal" style={{ color: "#6b6b6b" }}>
+                · {kalkulasi.target} kkal/hari
+              </span>
+            )}
+          </div>
+
+          <div className="px-4 pb-4 pt-1">
+
+            <label className="text-xs font-semibold block mt-3 mb-1" style={{ color: "#1F3355" }}>Nama</label>
+            <input
+              type="text"
+              placeholder="Nama kamu"
+              value={profil.nama}
+              onChange={(e) => setProfil({ ...profil, nama: e.target.value })}
+              onBlur={() => simpanProfil(profil)}
+              className="field w-full mb-3"
+            />
+
+            <label className="text-xs font-semibold block mb-1" style={{ color: "#1F3355" }}>Tujuan</label>
+            <div className="grid grid-cols-3 gap-2 mb-3">
+              {Object.entries(GOAL_LABEL).map(([val, label]) => (
+                <button
+                  key={val}
+                  onClick={() => simpanProfil({ ...profil, goal: val })}
+                  className="text-xs rounded-full px-2 py-1.5 font-medium"
+                  style={{
+                    background: profil.goal === val ? "#1F3355" : "#EDE7D8",
+                    color: profil.goal === val ? "#fff" : "#232323",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <label className="text-xs font-semibold block mb-1" style={{ color: "#1F3355" }}>Data tubuh</label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              <input
+                type="number"
+                placeholder="Berat (kg)"
+                value={profil.berat}
+                onChange={(e) => setProfil({ ...profil, berat: e.target.value })}
+                onBlur={() => simpanProfil(profil)}
+                className="field"
+              />
+              <input
+                type="number"
+                placeholder="Tinggi (cm)"
+                value={profil.tinggi}
+                onChange={(e) => setProfil({ ...profil, tinggi: e.target.value })}
+                onBlur={() => simpanProfil(profil)}
+                className="field"
+              />
+              <input
+                type="number"
+                placeholder="Umur"
+                value={profil.umur}
+                onChange={(e) => setProfil({ ...profil, umur: e.target.value })}
+                onBlur={() => simpanProfil(profil)}
+                className="field"
+              />
+              <select
+                value={profil.jenisKelamin}
+                onChange={(e) => simpanProfil({ ...profil, jenisKelamin: e.target.value })}
+                className="field"
+              >
+                <option value="wanita">Wanita</option>
+                <option value="pria">Pria</option>
+              </select>
+            </div>
+
+            <label className="text-xs font-semibold block mb-1" style={{ color: "#1F3355" }}>Tingkat aktivitas</label>
+            <select
+              value={profil.aktivitas}
+              onChange={(e) => simpanProfil({ ...profil, aktivitas: e.target.value })}
+              className="field w-full mb-4"
+            >
+              {AKTIVITAS_OPSI.map((a) => (
+                <option key={a.value} value={a.value}>{a.label}</option>
+              ))}
+            </select>
+
+            {kalkulasi ? (
+              <div className="mb-3 gauge-muncul" key={`gauge-${profil.berat}-${profil.tinggi}-${profil.umur}-${profil.jenisKelamin}`}>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="rounded-xl p-3 shadow-card" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                    <p className="font-display text-2xl" style={{ color: "#1F3355" }}>{kalkulasi.bmi}</p>
+                    <p className="text-[11px] uppercase tracking-wide mt-1" style={{ color: "#8a8a8a" }}>
+                      BMI · {kalkulasi.kategori.label}
+                    </p>
+                  </div>
+                  <div className="rounded-xl p-3 shadow-card" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                    <p className="font-display text-2xl" style={{ color: "#1F3355" }}>{kalkulasi.beratIdealMin}–{kalkulasi.beratIdealMax}</p>
+                    <p className="text-[11px] uppercase tracking-wide mt-1" style={{ color: "#8a8a8a" }}>Berat Ideal (kg)</p>
+                  </div>
+                  <div className="rounded-xl p-3 shadow-card" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                    <p className="font-display text-2xl" style={{ color: "#1F3355" }}>{kalkulasi.tdee}</p>
+                    <p className="text-[11px] uppercase tracking-wide mt-1" style={{ color: "#8a8a8a" }}>Kebutuhan kalori/hari</p>
+                  </div>
+                  <div className="rounded-xl p-3 shadow-card" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                    <p className="font-display text-2xl" style={{ color: "#1F3355" }}>{kalkulasi.target}</p>
+                    <p className="text-[11px] uppercase tracking-wide mt-1" style={{ color: "#8a8a8a" }}>
+                      Target kalori{profil.goal !== "jaga" ? ` (${profil.goal === "turun" ? "defisit" : "surplus"})` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl p-3 shadow-card" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs" style={{ color: "#6b6b6b" }}>Grafik posisi BMI kamu</span>
+                    <span className="text-xs font-semibold rounded-full px-2 py-0.5"
+                      style={{ background: `${kalkulasi.kategori.color}20`, color: kalkulasi.kategori.color }}>
+                      {kalkulasi.kategori.label}
+                    </span>
+                  </div>
+                  <div className="relative h-2.5 rounded-full overflow-hidden mb-2"
+                    style={{
+                      background: `linear-gradient(to right,
+                        #8FB3D9 0%, #8FB3D9 46.25%,
+                        #52796F 46.25%, #52796F 62.5%,
+                        #CC9933 62.5%, #CC9933 75%,
+                        #C1443B 75%, #C1443B 100%)`,
+                    }}>
+                    <div
+                      className="absolute top-[-3px] bottom-[-3px]"
+                      style={{
+                        left: `${Math.min(100, Math.max(0, (kalkulasi.bmi / 40) * 100))}%`,
+                        width: "3px",
+                        background: "#232323",
+                        borderRadius: "2px",
+                        transition: "left 500ms ease",
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[10px] mb-3" style={{ color: "#8a8a8a" }}>
+                    <span>Kurus</span>
+                    <span>Ideal</span>
+                    <span>Gemuk</span>
+                    <span>Obesitas</span>
+                  </div>
+                  <div className="h-px w-full mb-2" style={{ background: "#e2dac4" }} />
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs" style={{ color: "#6b6b6b" }}>
+                      {kalkulasi.sudahIdeal ? "Berat badan sudah ideal" : "Tingkat menuju ideal"}
+                    </span>
+                    <span className="text-xs font-semibold" style={{ color: kalkulasi.sudahIdeal ? "#52796F" : "#CC9933" }}>
+                      {kalkulasi.persentaseIdeal}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full overflow-hidden mt-1.5" style={{ background: "#e6e0cf" }}>
+                    <div className="h-full rounded-full" style={{
+                      width: `${Math.min(100, Math.max(0, kalkulasi.persentaseIdeal))}%`,
+                      background: kalkulasi.sudahIdeal ? "#52796F" : "#CC9933",
+                      transition: "width 500ms ease",
+                    }} />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs mb-3 italic" style={{ color: "#8a8a8a" }}>
+                Isi berat, tinggi, dan umur untuk melihat BMI, berat ideal, dan perkiraan kebutuhan kalori.
+              </p>
+            )}
+
+            <div className="flex gap-2 items-start rounded px-3 py-2" style={{ background: "#F3F0E4" }}>
+              <Info size={14} className="mt-0.5 shrink-0" style={{ color: "#6b6b6b" }} />
+              <ul className="text-xs space-y-1" style={{ color: "#5a5a5a" }}>
+                {TIPS_TUJUAN[profil.goal].map((t, i) => <li key={i}>• {t}</li>)}
+                <li className="italic mt-1">
+                  Ini panduan umum, bukan pengganti konsultasi ahli gizi atau dokter — terutama bila punya kondisi kesehatan tertentu.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Date navigator */}
+        <div className="rounded-xl mb-6 overflow-hidden shadow-card" style={{ background: "#1F3355", color: "#FBF7EE" }}>
+          <div className="flex items-center justify-between px-4 py-3">
+            <button
+              aria-label="Hari sebelumnya"
+              onClick={() => setCurrent((d) => addDays(d, -1))}
+              className="p-2 rounded-md hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <div className="text-center">
+              <p className="font-display text-lg sm:text-xl">{formatTanggalPanjang(current)}</p>
+              {!isSameDay(current, today) && (
+                <button
+                  onClick={() => setCurrent(new Date())}
+                  className="font-hand text-base underline decoration-dotted"
+                  style={{ color: "#CC9933" }}
+                >
+                  kembali ke hari ini
+                </button>
+              )}
+            </div>
+
+            <button
+              aria-label="Hari berikutnya"
+              onClick={() => setCurrent((d) => addDays(d, 1))}
+              className="p-2 rounded-md hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          <div className="flex items-stretch px-2 pb-2 gap-1">
+            {Array.from({ length: 7 }, (_, i) => addDays(mulaiMinggu(current), i)).map((d) => {
+              const aktif = isSameDay(d, current);
+              const iniHariIni = isSameDay(d, today);
+              return (
+                <button
+                  key={toKey(d)}
+                  onClick={() => setCurrent(d)}
+                  aria-label={formatTanggalPanjang(d)}
+                  aria-current={aktif ? "date" : undefined}
+                  className="flex-1 rounded-md py-1.5 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+                  style={{ background: aktif ? "#FBF7EE" : "transparent" }}
+                >
+                  <p className="text-[10px] uppercase tracking-wide" style={{ color: aktif ? "#9a9284" : "#B9C2CE" }}>
+                    {HARI[d.getDay()].slice(0, 3)}
+                  </p>
+                  <p
+                    className="text-sm font-semibold tabular-nums leading-tight"
+                    style={{ color: aktif ? "#1F3355" : iniHariIni ? "#CC9933" : "#FBF7EE" }}
+                  >
+                    {d.getDate()}
+                    {iniHariIni && !aktif && (
+                      <span className="block mx-auto mt-0.5 h-1 w-1 rounded-full" style={{ background: "#CC9933" }} />
+                    )}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {saveError && (
+          <p className="text-sm mb-4 px-3 py-2 rounded" style={{ background: "#FBE4E1", color: "#9A2E24" }}>
+            Perubahan belum tersimpan. Periksa koneksi lalu coba lagi.
+          </p>
+        )}
+
+        {loading ? (
+          <div className="flex items-center gap-2 py-16 justify-center" style={{ color: "#6b6b6b" }}>
+            <Loader2 className="animate-spin" size={18} />
+            <span>Memuat catatan...</span>
+          </div>
+        ) : (
+          <div key={key} className="relative rounded-xl shadow-card ruled lembar-baru" style={{ background: "#FBF7EE", paddingLeft: "2.75rem" }}>
+            <div className="absolute top-0 bottom-0 left-6 w-4 binding" aria-hidden="true" />
+            <div className="absolute top-0 bottom-0 left-8 w-[2px]" style={{ background: "#D2574B", opacity: 0.35 }} />
+
+            <div className="py-6 pr-5 sm:pr-8">
+              {/* AKTIVITAS — bisa juga dijadwalkan sebagai pengingat untuk tanggal lain */}
+              <section className="mb-8">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <SectionBadge icon={<Clock size={16} />} bg="#D2574B" rotate={-4} />
+                    <h2 className="font-display text-xl" style={{ color: "#1F3355" }}>Aktivitas</h2>
+                  </div>
+                  {progresAktivitas.total > 0 && (
+                    <span className="text-xs font-semibold" style={{ color: "#52796F" }}>
+                      {progresAktivitas.selesai}/{progresAktivitas.total} selesai · {progresAktivitas.pct}%
+                    </span>
+                  )}
+                </div>
+
+                {progresAktivitas.total > 0 && (
+                  <div className="h-1.5 rounded-full overflow-hidden mb-3" style={{ background: "#e6e0cf" }}>
+                    <div className="h-full rounded-full" style={{ width: `${progresAktivitas.pct}%`, background: "#D2574B", transition: "width 300ms ease" }} />
+                  </div>
+                )}
+
+                {entry.activities.length === 0 && (
+                  <div className="flex items-center gap-3 mb-3">
+                    <FlatAlarmClock size={48} />
+                    <p className="text-sm italic" style={{ color: "#8a8a8a" }}>
+                      Halaman ini masih kosong — tulis aktivitas pertama untuk tanggal ini di bawah.
+                    </p>
+                  </div>
+                )}
+
+                <ul className="space-y-2 mb-3">
+                  {entry.activities.map((a) => (
+                    <li key={a.id} className="flex items-center gap-3 group">
+                      <input type="checkbox" className="checkbox-ink" checked={a.done}
+                        onChange={() => toggleAktivitas(a.id)} aria-label={`Tandai ${a.title} selesai`} />
+                      <span className="text-sm font-semibold tabular-nums w-14 shrink-0" style={{ color: "#CC9933" }}>{a.time}</span>
+                      <span className={`flex-1 ${a.done ? "line-through" : ""}`} style={{ color: a.done ? "#a3a3a3" : "#232323" }}>{a.title}</span>
+                      <button onClick={() => hapusAktivitas(a.id)} aria-label={`Hapus ${a.title}`}
+                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3355]">
+                        <Trash2 size={15} style={{ color: "#C1443B" }} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex items-center gap-2 flex-wrap mb-2">
+                  <input type="time" value={actTime} onChange={(e) => setActTime(e.target.value)} className="field" />
+                  <input type="text" value={actTitle} onChange={(e) => setActTitle(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tambahAktivitas(); } }}
+                    placeholder="Tulis aktivitas..." className="field flex-1 min-w-[140px]" />
+                  <button type="button" onClick={tambahAktivitas} className="flex items-center gap-1 rounded px-3 py-1.5 text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#1F3355]" style={{ background: "#1F3355" }}>
+                    <Plus size={15} /> Tambah
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <label className="text-xs" style={{ color: "#8a8a8a" }}>Untuk tanggal:</label>
+                  <input type="date" value={actDate} onChange={(e) => setActDate(e.target.value)} className="field" />
+                  {actDate !== key && (
+                    <span className="text-xs italic" style={{ color: "#CC9933" }}>
+                      akan disimpan sebagai pengingat, bukan untuk tanggal yang sedang dibuka
+                    </span>
+                  )}
+                </div>
+
+                {pengingatInfo && (
+                  <p className="text-xs mt-2 px-3 py-2 rounded" style={{ background: "#E4EFEA", color: "#2F5245" }}>
+                    {pengingatInfo}
+                  </p>
+                )}
+              </section>
+
+              {/* OLAHRAGA — dibuatkan otomatis, tampilan tab hari + kartu sesi */}
+              <section className="mb-8">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <SectionBadge icon={<Dumbbell size={16} />} bg="#52796F" rotate={3} />
+                  <h2 className="font-display text-xl" style={{ color: "#1F3355" }}>Program Olahraga</h2>
+                </div>
+                <p className="text-xs mb-3" style={{ color: "#9a9284" }}>
+                  Program otomatis untuk target {GOAL_LABEL[profil.goal].toLowerCase()} — berganti tiap hari.
+                </p>
+
+                <div className="flex gap-1 mb-3 flex-wrap">
+                  {HARI.map((nama, i) => (
+                    <button key={nama} type="button" onClick={() => setPreviewDay(i)}
+                      className="rounded-md px-2.5 py-1.5 text-xs font-semibold focus:outline-none"
+                      style={{
+                        background: previewDay === i ? "#1F3355" : "#fff",
+                        color: previewDay === i ? "#FBF7EE" : "#5a5a5a",
+                        border: "1px solid #e2dac4",
+                      }}>
+                      {nama.slice(0, 3)}
+                    </button>
+                  ))}
+                </div>
+
+                {(() => {
+                  const rencana = WORKOUT_MINGGUAN[profil.goal][previewDay];
+                  const iniHariEntry = previewDay === current.getDay();
+                  const daftar = iniHariEntry
+                    ? entry.workouts
+                    : rencana.items.map((it, i) => ({ id: `pratinjau-${i}`, title: it.title, durasi: it.durasi, done: false }));
+                  const selesai = daftar.filter((w) => w.done).length;
+                  const total = daftar.length;
+
+                  return (
+                    <div className="rounded-xl shadow-card" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                      <div className="flex items-center justify-between px-4 pt-3">
+                        <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#8a8a8a" }}>
+                          {HARI[previewDay]} · Latihan
+                        </span>
+                        {iniHariEntry && total > 0 && (
+                          <button type="button" onClick={hapusCentangWorkout}
+                            className="text-xs underline decoration-dotted focus:outline-none" style={{ color: "#1F3355" }}>
+                            Hapus centang
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="font-display text-lg px-4 pt-1" style={{ color: "#1F3355" }}>{rencana.sesi}</p>
+
+                      <p className="text-xs px-4 pt-1 pb-3" style={{ color: "#5a5a5a" }}>
+                        <b>{selesai} dari {total}</b> latihan sudah dicentang selesai
+                      </p>
+
+                      <ul className="px-4 pb-4 space-y-3">
+                        {daftar.map((w) => {
+                          const panduan = PANDUAN_LATIHAN[w.title];
+                          const terbuka = !!langkahTerbuka[w.id];
+                          return (
+                            <li key={w.id}>
+                              <label className="flex items-start gap-3" style={{ cursor: iniHariEntry ? "pointer" : "default" }}>
+                                <input type="checkbox" className="checkbox-ink mt-0.5" checked={w.done}
+                                  disabled={!iniHariEntry}
+                                  onChange={() => iniHariEntry && toggleWorkout(w.id)}
+                                  aria-label={`Tandai ${w.title} selesai`} />
+                                <span className="flex-1 text-sm" style={{ color: w.done ? "#a3a3a3" : "#232323", textDecoration: w.done ? "line-through" : "none" }}>
+                                  {kalimatLatihan(w)}
+                                </span>
+                              </label>
+                              {panduan && (
+                                <div className="pl-8 mt-1">
+                                  <button type="button" onClick={() => toggleLangkah(w.id)}
+                                    className="text-xs underline decoration-dotted focus:outline-none" style={{ color: "#52796F" }}>
+                                    {terbuka ? "Tutup detail" : "Lihat detail gerakan"}
+                                  </button>
+                                  {terbuka && (
+                                    <ol className="text-xs space-y-1 mt-1.5" style={{ color: "#5a5a5a" }}>
+                                      {panduan.map((langkah, i) => <li key={i}>{i + 1}. {langkah}</li>)}
+                                    </ol>
+                                  )}
+                                </div>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+
+                      {!iniHariEntry && (
+                        <p className="text-[11px] italic px-4 pb-3" style={{ color: "#9a9284" }}>
+                          Ini pratinjau rencana — akan bisa dicentang otomatis begitu harinya tiba.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
+              </section>
+
+              {/* TUGAS — daftar tetap, tidak terikat tanggal */}
+              <section className="mb-8">
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-2.5">
+                    <SectionBadge icon={<ListChecks size={16} />} bg="#CC9933" rotate={-3} />
+                    <h2 className="font-display text-xl" style={{ color: "#1F3355" }}>Tugas Pokok</h2>
+                  </div>
+                  {progres.total > 0 && (
+                    <span className="text-xs font-semibold" style={{ color: "#52796F" }}>
+                      {progres.selesai}/{progres.total} selesai · {progres.pct}%
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs mb-3" style={{ color: "#9a9284" }}>
+                  Daftar ini tidak ikut ganti tiap hari — tetap tersimpan sampai kamu hapus atau centang selesai.
+                </p>
+
+                {progres.total > 0 && (
+                  <div className="h-1.5 rounded-full overflow-hidden mb-4" style={{ background: "#e6e0cf" }}>
+                    <div className="h-full rounded-full" style={{ width: `${progres.pct}%`, background: "#CC9933", transition: "width 300ms ease" }} />
+                  </div>
+                )}
+
+                {tugas.length === 0 && (
+                  <div className="flex items-center gap-3 mb-3">
+                    <FlatClipboard size={48} />
+                    <p className="text-sm italic" style={{ color: "#8a8a8a" }}>
+                      Belum ada tugas pokok. Apa yang paling penting untuk diselesaikan?
+                    </p>
+                  </div>
+                )}
+
+                <ul className="space-y-2 mb-3">
+                  {tugas.map((t) => (
+                    <li key={t.id} className="flex items-center gap-3 group">
+                      <input type="checkbox" className="checkbox-ink" checked={t.done}
+                        onChange={() => toggleTugas(t.id)} aria-label={`Tandai ${t.title} selesai`} />
+                      {t.penting && <Star size={14} fill="#CC9933" style={{ color: "#CC9933" }} />}
+                      <span className={`flex-1 ${t.done ? "line-through" : ""}`} style={{ color: t.done ? "#a3a3a3" : "#232323" }}>{t.title}</span>
+                      <button onClick={() => hapusTugas(t.id)} aria-label={`Hapus ${t.title}`}
+                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3355]">
+                        <Trash2 size={15} style={{ color: "#C1443B" }} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input type="text" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tambahTugas(); } }}
+                    placeholder="Tulis tugas..." className="field flex-1 min-w-[140px]" />
+                  <label className="flex items-center gap-1 text-xs select-none cursor-pointer" style={{ color: "#6b6b6b" }}>
+                    <input type="checkbox" checked={taskPenting} onChange={(e) => setTaskPenting(e.target.checked)}
+                      className="checkbox-ink" style={{ width: 16, height: 16 }} />
+                    Penting
+                  </label>
+                  <button type="button" onClick={tambahTugas} className="flex items-center gap-1 rounded px-3 py-1.5 text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#1F3355]" style={{ background: "#1F3355" }}>
+                    <Plus size={15} /> Tambah
+                  </button>
+                </div>
+              </section>
+
+              {/* MAKANAN SEHAT — checklist per waktu makan, tinggal dicentang */}
+              <section>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-2.5">
+                    <SectionBadge icon={<Apple size={16} />} bg="#8B5D6B" rotate={4} />
+                    <h2 className="font-display text-xl" style={{ color: "#1F3355" }}>Makanan Sehat</h2>
+                  </div>
+                  <span className="text-xs font-semibold" style={{ color: pctKalori !== null && pctKalori > 100 ? "#C1443B" : "#52796F" }}>
+                    {totalKalori} kkal{kalkulasi ? ` / ${kalkulasi.target} kkal · ${pctKalori}%` : ""}
+                  </span>
+                </div>
+                <p className="text-xs mb-3" style={{ color: "#9a9284" }}>
+                  Pilih waktu makan, lalu centang makanan yang kamu makan — kalorinya otomatis dijumlah.
+                </p>
+
+                {totalKalori > 0 && kalkulasi && (
+                  <div className="h-1.5 rounded-full overflow-hidden mb-4" style={{ background: "#e6e0cf" }}>
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.round((totalKalori / kalkulasi.target) * 100))}%`,
+                        background: totalKalori > kalkulasi.target ? "#C1443B" : "#8B5D6B",
+                        transition: "width 300ms ease",
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div className="flex gap-2 mb-4">
+                  {MEAL_TABS.map((wkt) => {
+                    const aktif = mealTab === wkt;
+                    return (
+                      <button
+                        key={wkt}
+                        type="button"
+                        onClick={() => setMealTab(wkt)}
+                        className="flex-1 rounded-lg px-2 py-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3355]"
+                        style={{
+                          background: aktif ? "#1F3355" : "#EDE7D8",
+                          color: aktif ? "#FBF7EE" : "#232323",
+                        }}
+                      >
+                        <span className="text-sm font-semibold block">{wkt}</span>
+                        <span className="text-[11px] block" style={{ color: aktif ? "#C7D0DB" : "#8a8a8a" }}>
+                          {kaloriPerWaktu[wkt]} kkal
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-4">
+                  {FOOD_GROUPS.map((group) => (
+                    <div key={group.kategori}>
+                      <p className="text-xs font-semibold mb-1.5" style={{ color: "#1F3355" }}>{group.kategori}</p>
+                      <ul className="space-y-1.5">
+                        {group.items.map((item) => {
+                          const checked = isFoodChecked(item.nama, mealTab);
+                          return (
+                            <li key={item.nama} className="flex items-center gap-3">
+                              <input
+                                type="checkbox"
+                                className="checkbox-ink"
+                                checked={checked}
+                                onChange={() => toggleFood(item, mealTab)}
+                                aria-label={`Tandai sudah makan ${item.nama} untuk ${mealTab.toLowerCase()}`}
+                              />
+                              <span className="flex-1 text-sm" style={{ color: checked ? "#52796F" : "#232323", fontWeight: checked ? 600 : 400 }}>
+                                {item.nama}
+                              </span>
+                              <span className="text-xs tabular-nums" style={{ color: "#9a9284" }}>~{item.kalori} kkal</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* RINGKASAN HARI INI */}
+              <section className="mt-8 pt-6" style={{ borderTop: "1px dashed #d8d0bd" }}>
+                <div className="flex items-center gap-2.5 mb-3">
+                  <SectionBadge icon={<ListChecks size={16} />} bg="#1F3355" rotate={-2} />
+                  <h2 className="font-display text-xl" style={{ color: "#1F3355" }}>Ringkasan Hari Ini</h2>
+                </div>
+
+                {progresKeseluruhan !== null && (
+                  <div className="rounded-lg p-3 mb-3 flex items-center gap-4" style={{ background: "#1F3355" }}>
+                    <div className="relative shrink-0" style={{ width: 60, height: 60 }}>
+                      <ProgressRing pct={progresKeseluruhan} size={60} stroke={6} color="#CC9933" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="font-display text-base" style={{ color: "#FBF7EE" }}>{progresKeseluruhan}%</span>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-xs font-medium block mb-1" style={{ color: "#C7D0DB" }}>Progres keseluruhan hari ini</span>
+                      <span className="font-hand text-lg" style={{ color: "#F0B26B" }}>
+                        {progresKeseluruhan >= 80 ? "Mantap, hampir semua beres!" : progresKeseluruhan >= 40 ? "Jalan terus, sedikit lagi." : "Ayo mulai, satu per satu."}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                  <div className="rounded-lg p-3" style={{ background: "#F7E7E2" }}>
+                    <p className="text-[11px]" style={{ color: "#8a7a75" }}>Aktivitas</p>
+                    <p className="font-display text-lg" style={{ color: "#1F3355" }}>
+                      {progresAktivitas.selesai}/{progresAktivitas.total}
+                    </p>
+                    <p className="text-[11px] font-semibold" style={{ color: "#D2574B" }}>{progresAktivitas.pct}%</p>
+                  </div>
+                  <div className="rounded-lg p-3" style={{ background: "#FBF0DA" }}>
+                    <p className="text-[11px]" style={{ color: "#8a7f5f" }}>Tugas</p>
+                    <p className="font-display text-lg" style={{ color: "#1F3355" }}>{progres.selesai}/{progres.total}</p>
+                    <p className="text-[11px] font-semibold" style={{ color: "#B07E1F" }}>{progres.pct}%</p>
+                  </div>
+                  <div className="rounded-lg p-3" style={{ background: "#E8F0EA" }}>
+                    <p className="text-[11px]" style={{ color: "#748a80" }}>Olahraga</p>
+                    <p className="font-display text-lg" style={{ color: "#1F3355" }}>{progresWorkout.selesai}/{progresWorkout.total}</p>
+                    <p className="text-[11px] font-semibold" style={{ color: "#52796F" }}>{progresWorkout.pct}%</p>
+                  </div>
+                  <div className="rounded-lg p-3" style={{ background: "#F1E6EA" }}>
+                    <p className="text-[11px]" style={{ color: "#8a7580" }}>Kalori</p>
+                    <p className="font-display text-lg" style={{ color: kalkulasi && totalKalori > kalkulasi.target ? "#C1443B" : "#1F3355" }}>
+                      {totalKalori}{kalkulasi ? `/${kalkulasi.target}` : ""}
+                    </p>
+                    <p className="text-[11px] font-semibold" style={{ color: pctKalori !== null && pctKalori > 100 ? "#C1443B" : "#8B5D6B" }}>
+                      {pctKalori !== null ? `${pctKalori}%` : "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-lg p-3 mb-3" style={{ background: "#fff", border: "1px solid #e2dac4" }}>
+                  <p className="text-xs font-semibold mb-2" style={{ color: "#1F3355" }}>Kalori per waktu makan</p>
+                  <div className="space-y-1.5">
+                    {MEAL_TABS.map((wkt) => (
+                      <div key={wkt} className="flex items-center gap-2">
+                        <span className="text-xs w-14 shrink-0" style={{ color: "#5a5a5a" }}>{wkt}</span>
+                        <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "#e6e0cf" }}>
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${totalKalori ? Math.min(100, Math.round((kaloriPerWaktu[wkt] / totalKalori) * 100)) : 0}%`,
+                              background: "#8B5D6B",
+                            }}
+                          />
+                        </div>
+                        <span className="text-xs tabular-nums w-16 text-right" style={{ color: "#5a5a5a" }}>{kaloriPerWaktu[wkt]} kkal</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {kalkulasi && (
+                  <p className="text-xs" style={{ color: "#5a5a5a" }}>
+                    Berat badan {kalkulasi.sudahIdeal ? "sudah berada di rentang ideal" : `berada di ${kalkulasi.persentaseIdeal}% menuju rentang ideal`}
+                    {" "}({kalkulasi.beratIdealMin}–{kalkulasi.beratIdealMax} kg) · BMI {kalkulasi.bmi} ({kalkulasi.kategori.label}).
+                  </p>
+                )}
+              </section>
+            </div>
+          </div>
+        )}
+
+        <p className="text-center text-xs mt-6" style={{ color: "#9a9284" }}>
+          Setiap hari punya catatannya sendiri — geser tanggal untuk melihat hari lain.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<CatatanHarian />);
+</script>
+</body>
+</html>
